@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}搜索：{{ query }} - AI工具导航站{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <div class="page-header-content">
+            <div class="page-header-icon">
+                <i class="fas fa-search"></i>
+            </div>
+            <div>
+                <h1 class="page-title">搜索结果</h1>
+                {% if query %}
+                <p class="page-description">关键词："{{ query }}"</p>
+                <p class="page-meta">找到 {{ count }} 个结果</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% if tools %}
+        <div class="tools-grid">
+            {% for tool in tools %}
+            <a href="{% url 'navigator:tool_detail' tool.slug %}" class="tool-card">
+                <div class="tool-card-header">
+                    {% if tool.logo %}
+                    <img src="{{ tool.logo.url }}" alt="{{ tool.name }}" class="tool-logo">
+                    {% else %}
+                    <div class="tool-logo-placeholder">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    {% endif %}
+                    {% if tool.is_featured %}
+                    <span class="featured-badge">
+                        <i class="fas fa-crown"></i>
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="tool-card-body">
+                    <h3 class="tool-name">{{ tool.name }}</h3>
+                    <p class="tool-description">{{ tool.description|truncatechars:100 }}</p>
+                    <div class="tool-meta">
+                        <span class="tool-category">
+                            <i class="fas fa-folder"></i>
+                            {{ tool.category.name }}
+                        </span>
+                        <span class="tool-views">
+                            <i class="fas fa-eye"></i>
+                            {{ tool.views }}
+                        </span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-search"></i>
+            {% if query %}
+            <p>未找到与"{{ query }}"相关的工具</p>
+            <p class="empty-state-hint">试试其他关键词吧</p>
+            {% else %}
+            <p>请输入搜索关键词</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

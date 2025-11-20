@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ tool.name }} - AI工具导航站{% endblock %}
+
+{% block content %}
+<section class="tool-detail-section">
+    <div class="container">
+        <div class="tool-detail-card">
+            <div class="tool-detail-header">
+                <div class="tool-detail-logo">
+                    {% if tool.logo %}
+                    <img src="{{ tool.logo.url }}" alt="{{ tool.name }}">
+                    {% else %}
+                    <div class="tool-logo-placeholder large">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="tool-detail-info">
+                    <h1 class="tool-detail-title">{{ tool.name }}</h1>
+                    <div class="tool-detail-meta">
+                        <span class="meta-item">
+                            <i class="fas fa-folder"></i>
+                            <a href="{% url 'navigator:category_detail' tool.category.slug %}">
+                                {{ tool.category.name }}
+                            </a>
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-eye"></i>
+                            {{ tool.views }} 次浏览
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            {{ tool.created_at|date:"Y-m-d" }}
+                        </span>
+                    </div>
+                    {% if tool.tags.all %}
+                    <div class="tool-detail-tags">
+                        {% for tag in tool.tags.all %}
+                        <a href="{% url 'navigator:tag_detail' tag.slug %}" class="tag"
+                            style="background-color: {{ tag.color }}20; color: {{ tag.color }};">
+                            <i class="fas fa-tag"></i>
+                            {{ tag.name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="tool-detail-body">
+                <h2>工具简介</h2>
+                <p class="tool-detail-description">{{ tool.description }}</p>
+
+                <div class="tool-detail-actions">
+                    <a href="{{ tool.url }}" target="_blank" rel="noopener noreferrer" class="btn-primary">
+                        <i class="fas fa-external-link-alt"></i>
+                        访问工具
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 相关工具 -->
+        {% if related_tools %}
+        <div class="related-tools">
+            <h2 class="section-title">
+                <i class="fas fa-link"></i>
+                相关工具
+            </h2>
+            <div class="tools-grid">
+                {% for related_tool in related_tools %}
+                <a href="{% url 'navigator:tool_detail' related_tool.slug %}" class="tool-card">
+                    <div class="tool-card-header">
+                        {% if related_tool.logo %}
+                        <img src="{{ related_tool.logo.url }}" alt="{{ related_tool.name }}" class="tool-logo">
+                        {% else %}
+                        <div class="tool-logo-placeholder">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="tool-card-body">
+                        <h3 class="tool-name">{{ related_tool.name }}</h3>
+                        <p class="tool-description">{{ related_tool.description|truncatechars:80 }}</p>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }} - AI工具导航站{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <div class="page-header-content">
+            <div class="page-header-icon">
+                {% if category.icon %}
+                <i class="{{ category.icon }}"></i>
+                {% else %}
+                <i class="fas fa-folder"></i>
+                {% endif %}
+            </div>
+            <div>
+                <h1 class="page-title">{{ category.name }}</h1>
+                {% if category.description %}
+                <p class="page-description">{{ category.description }}</p>
+                {% endif %}
+                <p class="page-meta">共 {{ tools.count }} 个工具</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% if tools %}
+        <div class="tools-grid">
+            {% for tool in tools %}
+            <a href="{% url 'navigator:tool_detail' tool.slug %}" class="tool-card">
+                <div class="tool-card-header">
+                    {% if tool.logo %}
+                    <img src="{{ tool.logo.url }}" alt="{{ tool.name }}" class="tool-logo">
+                    {% else %}
+                    <div class="tool-logo-placeholder">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    {% endif %}
+                    {% if tool.is_featured %}
+                    <span class="featured-badge">
+                        <i class="fas fa-crown"></i>
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="tool-card-body">
+                    <h3 class="tool-name">{{ tool.name }}</h3>
+                    <p class="tool-description">{{ tool.description|truncatechars:100 }}</p>
+                    <div class="tool-meta">
+                        <span class="tool-views">
+                            <i class="fas fa-eye"></i>
+                            {{ tool.views }}
+                        </span>
+                        {% if tool.tags.all %}
+                        <div class="tool-tags">
+                            {% for tag in tool.tags.all|slice:":3" %}
+                            <span class="tag" style="background-color: {{ tag.color }}20; color: {{ tag.color }};">
+                                {{ tag.name }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <p>该分类暂无工具</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
